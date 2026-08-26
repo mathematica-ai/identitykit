@@ -12,11 +12,37 @@ A device now runs two kinds of principals: the **human** who signed in, and the 
 
 ## Install
 
+This package is public. Add it **directly** from GitHub — no local path, vendor
+copy, or SSH host alias.
+
+| | |
+|--|--|
+| **SPM URL** | `https://github.com/mathematica-ai/identitykit.git` |
+| **Browse** | https://github.com/mathematica-ai/identitykit |
+| **Product** | `IdentityKit` (package identity is the repo name `identitykit`) |
+| **Pin today** | branch `main` — there are **no version tags yet** |
+
+The URL without `.git` is the same repo. Xcode / SwiftPM wants the `.git` form.
+
+**Xcode:** File → Add Package Dependencies → paste the SPM URL → dependency
+rule **Branch** `main` → add the **IdentityKit** library to your app target.
+
+**Package.swift (works today):**
+
 ```swift
-.package(url: "https://github.com/mathematica-ai/identitykit.git", from: "0.1.0"),
+.package(url: "https://github.com/mathematica-ai/identitykit.git", branch: "main"),
 // target dependency:
 .product(name: "IdentityKit", package: "identitykit")
 ```
+
+`from: "0.1.0"` will resolve once this repo tags `0.1.0`. Until then a version
+requirement fails.
+
+**Already consuming:** [p1-314-ios-app](https://github.com/mathematica-ai/p1-314-ios-app)
+pins this package on `main` (see its `docs/IDENTITY.md`).
+
+**Local path (no git):** `.package(path: "../identitykit")` then the same
+`.product(name: "IdentityKit", package: "identitykit")`.
 
 ## Use
 
@@ -135,6 +161,8 @@ struct IdentityPrincipal: Codable, Sendable, Identifiable {
 ## Security note
 
 IdentityKit deliberately has no notion of privileged identity-backend credentials — no admin API keys, no client secrets (public clients prove possession with PKCE instead). Tokens live in the Keychain, never in files. JWT claims are decoded **unverified** for display/expiry only; authorization decisions belong to the server (`checkAccess`, `introspectAgent`).
+
+Wire contracts for `SublimeIdentityProvider`: [docs/identity-endpoints.md](docs/identity-endpoints.md).
 
 ## License
 
